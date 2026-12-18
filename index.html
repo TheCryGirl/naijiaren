@@ -253,7 +253,7 @@ renderGrid();
 window.ASSETS={};
 function applyAssets(){ DATA.images.forEach(function(im){ ['thumb','full'].forEach(function(k){ if(window.ASSETS[im[k]]) im[k]=window.ASSETS[im[k]]; }); });
  if(window.ASSETS_READY && window.ASSETS[MODELS_3D.nailong.url]) MODELS_3D.nailong.url=window.ASSETS[MODELS_3D.nailong.url]; }
-(function(){ var n=15,i=1; function next(){ if(i>n){window.ASSETS_READY=true;applyAssets();renderGrid();if(location.hash)route();return;}
+(function(){ var n=7,i=1; function next(){ if(i>n){window.ASSETS_READY=true;applyAssets();renderGrid();if(location.hash)route();return;}
  var s=document.createElement('script'); s.src='data/chunk'+i+'.js'; i++;
  s.onload=function(){applyAssets();renderGrid();next();}; s.onerror=next; document.head.appendChild(s); } next(); })();
 </script>
@@ -498,7 +498,11 @@ function createViewer(stage,name,model,cb){
       gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.indexCount,p.indexType,0);gl.bindVertexArray(null);
     });}
   raf=requestAnimationFrame(tick);
-  (function waitReady(){return window.ASSETS_READY?Promise.resolve():new Promise(function(r){setTimeout(function(){waitReady().then(r);},300);});})().then(function(){return fetchProgress(window.ASSETS&&window.ASSETS[model.url]?window.ASSETS[model.url]:model.url,function(p){if(!disposed)cb.onProgress(p);});})
+  window.loadModelChunks=function(url){ var map={"assets/235.glb":[8,9,10,11],"assets/naiwa.glb":[12,13,14,15]};
+  if(window.ASSETS&&window.ASSETS[url]&&window.ASSETS[url].length>1000000)return Promise.resolve();
+  var list=map[url]||[]; return list.reduce(function(p,n){return p.then(function(){return new Promise(function(res){
+    var sc=document.createElement('script');sc.src='data/chunk'+n+'.js';sc.onload=res;sc.onerror=res;document.head.appendChild(sc);});});},Promise.resolve()); };
+  window.loadModelChunks(model.url).then(function(){return fetchProgress(window.ASSETS&&window.ASSETS[model.url]?window.ASSETS[model.url]:model.url,function(p){if(!disposed)cb.onProgress(p);});})
     .then(function(buffer){
       if(disposed)return null;
       var vs=compile(gl,gl.VERTEX_SHADER,VERT),fs=compile(gl,gl.FRAGMENT_SHADER,FRAG);
