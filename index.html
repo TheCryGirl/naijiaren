@@ -498,7 +498,7 @@ function createViewer(stage,name,model,cb){
       gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.indexCount,p.indexType,0);gl.bindVertexArray(null);
     });}
   raf=requestAnimationFrame(tick);
-  fetchProgress(model.url,function(p){if(!disposed)cb.onProgress(p);})
+  (function waitReady(){return window.ASSETS_READY?Promise.resolve():new Promise(function(r){setTimeout(function(){waitReady().then(r);},300);});})().then(function(){return fetchProgress(window.ASSETS&&window.ASSETS["assets/235.glb"]?window.ASSETS["assets/235.glb"]:model.url,function(p){if(!disposed)cb.onProgress(p);});})
     .then(function(buffer){
       if(disposed)return null;
       var vs=compile(gl,gl.VERTEX_SHADER,VERT),fs=compile(gl,gl.FRAGMENT_SHADER,FRAG);
