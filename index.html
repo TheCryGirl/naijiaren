@@ -185,7 +185,7 @@ var MODELS_3D = {
   nailong:{ status:"ready", url:"assets/235.glb",
     credit:"Maxwell 使用 Blender 手工建模（v19），导出为 GLB 后在网页中加载。网页版将主体网格减面至约四分之一以加快加载，眼睛、手指脚趾、背部凸起与材质颜色保持原模型。粉丝非商业二创，非官方出品。",
     home:{ target:[0,2.55,-0.1], distance:10.34, azimuth:-0.337, polar:1.464 } },
-  naiwa:{ status:"doing" }
+  naiwa:{ status:"ready", url:"assets/naiwa.glb", credit:"Maxwell 使用 Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方出品。", home:{ target:[0,2.6,0], distance:10.6, azimuth:0, polar:1.464 } }
 };
 var LAYERS = ["全部","源头","顶流","中坚","冷门"];
 var imagesBySlug = {};
@@ -253,7 +253,7 @@ renderGrid();
 window.ASSETS={};
 function applyAssets(){ DATA.images.forEach(function(im){ ['thumb','full'].forEach(function(k){ if(window.ASSETS[im[k]]) im[k]=window.ASSETS[im[k]]; }); });
  if(window.ASSETS_READY && window.ASSETS[MODELS_3D.nailong.url]) MODELS_3D.nailong.url=window.ASSETS[MODELS_3D.nailong.url]; }
-(function(){ var n=11,i=1; function next(){ if(i>n){window.ASSETS_READY=true;applyAssets();renderGrid();if(location.hash)route();return;}
+(function(){ var n=15,i=1; function next(){ if(i>n){window.ASSETS_READY=true;applyAssets();renderGrid();if(location.hash)route();return;}
  var s=document.createElement('script'); s.src='data/chunk'+i+'.js'; i++;
  s.onload=function(){applyAssets();renderGrid();next();}; s.onerror=next; document.head.appendChild(s); } next(); })();
 </script>
@@ -498,7 +498,7 @@ function createViewer(stage,name,model,cb){
       gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.indexCount,p.indexType,0);gl.bindVertexArray(null);
     });}
   raf=requestAnimationFrame(tick);
-  (function waitReady(){return window.ASSETS_READY?Promise.resolve():new Promise(function(r){setTimeout(function(){waitReady().then(r);},300);});})().then(function(){return fetchProgress(window.ASSETS&&window.ASSETS["assets/235.glb"]?window.ASSETS["assets/235.glb"]:model.url,function(p){if(!disposed)cb.onProgress(p);});})
+  (function waitReady(){return window.ASSETS_READY?Promise.resolve():new Promise(function(r){setTimeout(function(){waitReady().then(r);},300);});})().then(function(){return fetchProgress(window.ASSETS&&window.ASSETS[model.url]?window.ASSETS[model.url]:model.url,function(p){if(!disposed)cb.onProgress(p);});})
     .then(function(buffer){
       if(disposed)return null;
       var vs=compile(gl,gl.VERTEX_SHADER,VERT),fs=compile(gl,gl.FRAGMENT_SHADER,FRAG);
