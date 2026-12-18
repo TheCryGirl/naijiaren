@@ -252,8 +252,8 @@ renderGrid();
 <script>
 window.ASSETS={};
 function applyAssets(){ DATA.images.forEach(function(im){ ['thumb','full'].forEach(function(k){ if(window.ASSETS[im[k]]) im[k]=window.ASSETS[im[k]]; }); });
- if(window.ASSETS[MODELS_3D.nailong.url]) MODELS_3D.nailong.url=window.ASSETS[MODELS_3D.nailong.url]; }
-(function(){ var n=11,i=1; function next(){ if(i>n){applyAssets();renderGrid();return;}
+ if(window.ASSETS_READY && window.ASSETS[MODELS_3D.nailong.url]) MODELS_3D.nailong.url=window.ASSETS[MODELS_3D.nailong.url]; }
+(function(){ var n=11,i=1; function next(){ if(i>n){window.ASSETS_READY=true;applyAssets();renderGrid();if(location.hash)route();return;}
  var s=document.createElement('script'); s.src='data/chunk'+i+'.js'; i++;
  s.onload=function(){applyAssets();renderGrid();next();}; s.onerror=next; document.head.appendChild(s); } next(); })();
 </script>
