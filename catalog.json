@@ -8,13 +8,12 @@
       "status": "有图",
       "bio": "奶龙是从外星来的小吃货，圆脸大肚皮，爪子上还有粉色肉垫。",
       "story": "小七是它的好朋友，爱搞发明；头号对手则是蓝色的蛋壳龙暴暴龙。奶龙的生日是 1 月 22 日，身高 180 厘米，体重足有 2 吨。",
-      "notes": "谢承恩在 2019 年构思了奶龙。这部面向 10 岁以下儿童的合家欢动画由深圳的第七印象文化传媒出品，2020 年初走红。据《人民日报》2026 年 1 月 15 日报道，奶龙全网粉丝已超过 3800 万。百度百科记录的抖音数据为 2357.5 万粉丝、2.2 亿次获赞（截至 2026 年 3 月 8 日）。",
+      "notes": "奶龙出自第七印象出品的动画《奶龙》。辨认时可以看眼睛和爪子，白眼白、绿虹膜和粉色肉垫是它的典型特征。",
       "origin": "官方角色",
       "tags": [
         "小七",
         "暴暴龙",
         "第七印象",
-        "谢承恩",
         "小吃货",
         "动画",
         "绿虹膜",
@@ -27,7 +26,7 @@
       "aliases": "奶娃 / 流动奶龙 / Milk Frog / Naiwa / 大笑奶蛙",
       "layer": "顶流",
       "status": "有图",
-      "bio": "两手一捂肚子，笑得前仰后合，评论区里那只绿眼睛的就是奶蛙。",
+      "bio": "绿眼白、梨形身子，双手往肚子上一搭。笑得前仰后合的那只就是奶蛙。",
       "story": "同一张大笑图，能说「笑死我了」，也能说「你继续，我看着」。网友还给它编了一段苦情身世：「生母弃我，胞兄厌我，世人笑我。」据 3DM 不完全统计，近百所国内高校都曾出现奶蛙立牌。",
       "notes": "据媒体报道，2024 年 10 月 2 日，有人在「星野」创建奶龙智能体时，意外生成了这只梨形身材、眼白全绿的奶蛙。原帖已不可见。2026 年 12 月 16 日的律师声明称它为「奶龙全民二创形象」。同日，Naiwa Hub 已收录 2663 份奶蛙作品。",
       "origin": "网友二创",
@@ -216,7 +215,7 @@
       "status": "有图",
       "bio": "奶兔有两只长长的耳朵，直往上竖，小短爪却垂在圆肚子两边。",
       "story": "",
-      "notes": "Naiwa Hub 的奶兔系列有 2 份作品：短爪短腿的奶兔和依偎在一起的兔耳奶蛙。抬腿那只四肢细长，原图归在奶蛙的兔耳变体里。",
+      "notes": "奶兔的爪子和腿都很短。抬腿的那只四肢细长，原图归在奶蛙的兔耳变体里。",
       "origin": "网友二创",
       "tags": [
         "兔子",
@@ -374,7 +373,7 @@
       "kind": "image",
       "thumb": "assets/005.webp",
       "full": "assets/006.webp",
-      "source": "https://www.bilibili.com/bangumi/play/ep453033?bsource=uc_video",
+      "source": "https://www.bilibili.com/bangumi/play/ep453033",
       "collected": "",
       "series": "补充收录（2026-12-16）"
     },
@@ -439,18 +438,6 @@
       "series": "补充收录（2026-12-16）"
     },
     {
-      "id": 2,
-      "slug": "naiwa",
-      "title": "奶蛙捧腹大笑",
-      "caption": "眼睛笑成两道弯，双手紧紧捂住肚子。这就是评论区常见的那张奶蛙。",
-      "kind": "image",
-      "thumb": "assets/017.webp",
-      "full": "assets/018.webp",
-      "source": "https://naiwahub.com/zh/memes/dot-naiwa-0032",
-      "collected": "2026-10-31",
-      "series": "奶蛙"
-    },
-    {
       "id": 3,
       "slug": "naiwa",
       "title": "奶蛙歪着头发呆",
@@ -459,18 +446,6 @@
       "thumb": "assets/019.webp",
       "full": "assets/020.webp",
       "source": "https://naiwahub.com/zh/memes/dot-naiwa-0060",
-      "collected": "2026-10-31",
-      "series": "奶蛙"
-    },
-    {
-      "id": 4,
-      "slug": "naiwa",
-      "title": "奶蛙侧目",
-      "caption": "手还搭在肚皮上，眼睛已经朝这边看了过来。",
-      "kind": "image",
-      "thumb": "assets/021.webp",
-      "full": "assets/022.webp",
-      "source": "https://naiwahub.com/zh/memes/dot-naiwa-0005",
       "collected": "2026-10-31",
       "series": "奶蛙"
     },
@@ -583,18 +558,6 @@
       "series": "补充收录（2026-12-16）"
     },
     {
-      "id": 116,
-      "slug": "naiwa",
-      "title": "奶蛙的「惊鸿一瞥」",
-      "caption": "奶蛙侧着脸瞥过来，嘴角都没动一下。",
-      "kind": "image",
-      "thumb": "assets/041.webp",
-      "full": "assets/042.webp",
-      "source": "https://naiwahub.com/zh/memes/community-naiwa-c1f7f41268de",
-      "collected": "",
-      "series": "补充收录（2026-12-16）"
-    },
-    {
       "id": 104,
       "slug": "little-naiwa",
       "title": "小奶蛙歪头想了想",
@@ -628,18 +591,6 @@
       "full": "assets/048.webp",
       "source": "https://naiwahub.com/zh/memes/dot-naiwa-0196",
       "collected": "2026-10-31",
-      "series": "奶蛋"
-    },
-    {
-      "id": 8,
-      "slug": "naidan",
-      "title": "奶蛋正面照",
-      "caption": "白底衬着圆滚滚的奶蛋，两边嘴角微微翘起。",
-      "kind": "image",
-      "thumb": "assets/049.webp",
-      "full": "assets/050.webp",
-      "source": "https://naiwahub.com/zh/memes/dot-naiwa-1165",
-      "collected": "2026-11-01",
       "series": "奶蛋"
     },
     {
@@ -895,18 +846,6 @@
       "series": "补充收录（2026-12-16）"
     },
     {
-      "id": 16,
-      "slug": "little-naiwa",
-      "title": "小奶蛙要抱抱",
-      "caption": "小奶蛙站得直直的，笑着把两只胳膊张开。",
-      "kind": "image",
-      "thumb": "assets/093.webp",
-      "full": "assets/094.webp",
-      "source": "https://naiwahub.com/zh/memes/dot-naiwa-1164",
-      "collected": "2026-11-01",
-      "series": "小奶蛙"
-    },
-    {
       "id": 17,
       "slug": "little-naiwa",
       "title": "小奶蛙抬脚",
@@ -1001,30 +940,6 @@
       "source": "https://naiwahub.com/zh/memes/dot-naiwa-1069",
       "collected": "",
       "series": "补充收录（2026-12-16）"
-    },
-    {
-      "id": 136,
-      "slug": "little-naiwa",
-      "title": "等我变强我保护你",
-      "caption": "小奶蛙站在两只大壶铃中间，伸开胳膊，一边扶住一个。",
-      "kind": "image",
-      "thumb": "assets/111.webp",
-      "full": "assets/112.webp",
-      "source": "https://naiwahub.com/zh/memes/community-naiwa-d02ebd1538b5",
-      "collected": "",
-      "series": "补充收录（2026-12-16）"
-    },
-    {
-      "id": 20,
-      "slug": "naidou",
-      "title": "两只小脚的奶豆",
-      "caption": "圆圆的黄身子下面，只露出两截短短的小脚。",
-      "kind": "image",
-      "thumb": "assets/113.webp",
-      "full": "assets/114.webp",
-      "source": "https://naiwahub.com/zh/memes/dot-naiwa-1167",
-      "collected": "2026-11-01",
-      "series": "奶豆"
     },
     {
       "id": 21,
@@ -1243,18 +1158,6 @@
       "series": "补充收录（2026-12-16）"
     },
     {
-      "id": 148,
-      "slug": "dounai",
-      "title": "彩虹前的天使豆奶",
-      "caption": "豆奶顶着光环，系着蓝领结，背后一双白翅膀，脚下是山林和河流。",
-      "kind": "image",
-      "thumb": "assets/151.webp",
-      "full": "assets/152.webp",
-      "source": "https://naiwahub.com/zh/memes/dot-naiwa-1248",
-      "collected": "",
-      "series": "补充收录（2026-12-16）"
-    },
-    {
       "id": 29,
       "slug": "naigou",
       "title": "奶狗给你看肉垫",
@@ -1457,18 +1360,6 @@
       "source": "https://naiwahub.com/zh/memes/dot-naiwa-1138",
       "collected": "2026-11-01",
       "series": "奶兔"
-    },
-    {
-      "id": 159,
-      "slug": "naitu",
-      "title": "两只兔耳奶蛙贴贴",
-      "caption": "蓝色睡帽和粉蝴蝶结挨在一起，两只兔耳奶蛙抱成一团。原图收在 Naiwa Hub 的奶兔系列里。",
-      "kind": "image",
-      "thumb": "assets/187.webp",
-      "full": "assets/188.webp",
-      "source": "https://naiwahub.com/memes/community-naiwa-02ac8533d9c5",
-      "collected": "",
-      "series": "补充收录（2026-12-16）"
     },
     {
       "id": 160,

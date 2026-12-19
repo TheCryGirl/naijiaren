@@ -4,27 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>奶家人图鉴 · 3D 展厅与图片素材</title>
-  <meta name="description" content="从奶龙、奶蛙到奶兔，认一认评论区里的奶家人。拖动模型看背面，翻翻图片素材，也能找到每张图的出处。">
+  <meta name="description" content="奶家人角色盘点。按名字、别名和外形查找角色，转动 3D 模型，对照图片辨认不同造型。">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#fffaf0">
   <link rel="icon" href="./mark.svg">
-  <link rel="preload" href="./catalog.json" as="fetch" crossorigin>
+  <link rel="preload" href="./catalog.json?v=2" as="fetch" crossorigin>
   <link rel="modulepreload" href="./viewer.js">
   <!-- Keep in sync with the default featured model in app.js and catalog.json. -->
   <script>if(!location.hash || location.hash==='#home'){const link=document.createElement('link');link.rel='preload';link.as='fetch';link.href='./assets/naishu.glb';link.crossOrigin='anonymous';link.fetchPriority='high';document.head.appendChild(link);}</script>
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <header><div class="wrap bar">
     <a href="#home" class="logo"><img src="./mark.svg" alt="" width="42" height="42">奶家人</a>
     <nav aria-label="主导航">
-      <a href="#home">图鉴</a><a href="#studio">3D 展厅</a><a href="#gallery">图库</a><a href="#about">关于</a>
+      <a href="#home">图鉴</a><a href="#studio">3D 展厅</a><a href="#gallery">图库</a><a href="#about">说明</a>
     </nav>
     <button id="theme" aria-label="切换深色模式"></button>
   </div></header>
   <main class="wrap" id="app"><p role="status">正在翻开图鉴…</p></main>
   <noscript>请启用 JavaScript 查看图鉴和 3D 模型。</noscript>
-  <footer class="wrap"><span>奶家人图鉴 · 非官方粉丝站</span><a href="#about">素材说明</a><a href="https://github.com/TheCryGirl/naijiaren/issues" target="_blank" rel="noopener noreferrer">联系与纠错 ↗</a></footer>
+  <footer class="wrap"><span>奶家人图鉴 · 非官方角色盘点</span><a href="#about">收录与素材说明</a></footer>
   <dialog id="lightbox" aria-label="查看大图">
     <div class="between"><button data-step="-1">← 上一张</button><button id="close">关闭 ×</button><button data-step="1">下一张 →</button></div>
     <div id="picture"></div><div id="caption" aria-live="polite"></div>
