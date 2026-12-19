@@ -150,7 +150,7 @@ function photos(list){
   return list.map((im,i)=>`<button data-photo="${i}" class="photo" aria-label="查看大图：${esc(im.title)}"><img loading="lazy" src="${im.thumb}" alt="${esc(im.title)}">${im.kind==='gif'?'<span class="badge">动图</span>':''}</button>`).join('');
 }
 function gallery(){
-  app.innerHTML=`<div class="between title"><h1>表情包</h1>${search(galleryQuery,'搜角色或表情')}</div>
+  app.innerHTML=`<div class="between title"><h1>图片素材</h1>${search(galleryQuery,'搜角色或素材')}</div>
     <div class="toolbar choices"><select id="album" aria-label="按角色查看"><option value="">全部角色</option>${people.map(c=>`<option value="${c.slug}">${c.name}</option>`).join('')}</select>
     <button id="gif" aria-pressed="${galleryGif}">只看动图</button><small role="status" id="result"></small></div><div class="photos"></div>`;
   function filter(){
@@ -168,10 +168,10 @@ function detail(c){
   app.innerHTML=`<div class="between crumb"><a href="#home" data-return>← 返回图鉴</a><div class="choices">${arrow(-1)}<small>${c.index+1} / ${people.length}</small>${arrow(1)}</div></div>
     <article class="detail"><div class="identity"><div class="choices"><h1>${c.name}</h1>${heart(c)}</div><small>${esc(c.origin)} · ${c.photos.length} 张图片</small></div>
       ${stage(c)}<div class="bio"><p>${esc(c.bio)}</p>${c.story?`<p>${esc(c.story)}</p>`:''}
-      <div class="actions"><button class="primary" data-scroll>看表情包 ↓</button><button data-share>${icon('share')} 分享</button></div>
+      <div class="actions"><button class="primary" data-scroll>看图片素材 ↓</button><button data-share>${icon('share')} 分享</button></div>
       <details><summary>出处与补充</summary>${c.aliases?`<p>也叫：${esc(c.aliases)}</p>`:''}${c.notes?`<p>${esc(c.notes)}</p>`:''}<p>点开下方图片可查看各自的出处。${c.model?'<a href="#about">模型制作说明 ↗</a>':''}</p></details></div>
       ${c.model?`<section class="study" hidden><div class="choices"><button data-study="six" aria-expanded="false">查看六个角度</button><button data-study="compare" aria-expanded="false">和原图对比</button></div><div id="previews"></div></section>`:''}</article>
-    <h2 id="albumTitle">${c.name}的表情包</h2><div class="photos">${photos(c.photos)}</div>
+    <h2 id="albumTitle">${c.name}的图片素材</h2><div class="photos">${photos(c.photos)}</div>
     <h2>再认识几位</h2><div class="grid">${cards(related)}</div>`;
   start(c);
 }
@@ -244,7 +244,7 @@ function route(){
   else if(page==='studio')studio(models.find(m=>m.slug===slug)||models[0]);
   else if(page==='gallery')gallery();else if(page==='about')about();else home();
   if(c&&returnHash.startsWith('studio'))$('[data-return]').textContent='← 返回展厅';
-  document.title=(c?.name||({studio:'3D 展厅',gallery:'表情包',about:'关于本站'}[page]||'角色收藏'))+' · 奶家人图鉴';
+  document.title=(c?.name||({studio:'3D 展厅',gallery:'图片素材',about:'关于本站'}[page]||'角色收藏'))+' · 奶家人图鉴';
   for(const link of document.querySelectorAll('nav a'))link.setAttribute('aria-current',link.hash.slice(1)===(c?'home':page)?'page':'false');
   window.scrollTo(0,inDetail&&hash===returnHash?returnY:0);previous=hash;
 }
