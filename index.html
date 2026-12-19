@@ -11,9 +11,9 @@
   <link rel="preload" href="./catalog.json?v=2" as="fetch" crossorigin>
   <link rel="modulepreload" href="./viewer.js">
   <!-- Keep in sync with the default featured model in app.js and catalog.json. -->
-  <script>if(!location.hash || location.hash==='#home'){const link=document.createElement('link');link.rel='preload';link.as='fetch';link.href='./assets/naishu.glb';link.crossOrigin='anonymous';link.fetchPriority='high';document.head.appendChild(link);}</script>
+  <script>if(!location.hash || location.hash==='#home'){const link=document.createElement('link');link.rel='preload';link.as='fetch';link.href=new URLSearchParams(location.search).get('refined')==='1'?'./assets/refined/naishu.glb':'./assets/naishu.glb';link.crossOrigin='anonymous';link.fetchPriority='high';document.head.appendChild(link);}</script>
   <link rel="stylesheet" href="./style.css">
-  <script type="module" src="./app.js?v=2"></script>
+  <script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
   <header><div class="wrap bar">
