@@ -188,6 +188,7 @@ var MODELS_3D = {
   naiwa:{ status:"ready", url:"assets/naiwa.glb", credit:"Maxwell 使用 Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方出品。", home:{ target:[0,2.6,0], distance:10.6, azimuth:0, polar:1.464 } }
 };
 
+Object.assign(MODELS_3D,{"naitu":{status:"ready",url:"assets/naitu.glb",credit:"Maxwell Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方。",home:{target:[0,2.6,0],distance:10.6,azimuth:0,polar:1.464}},"naiji":{status:"ready",url:"assets/naiji.glb",credit:"Maxwell Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方。",home:{target:[0,2.6,0],distance:10.6,azimuth:0,polar:1.464}}})
 Object.assign(MODELS_3D,{"naigou":{status:"ready",url:"assets/naigou.glb",credit:"Maxwell Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方。",home:{target:[0,2.6,0],distance:10.6,azimuth:0,polar:1.464}},"naidou":{status:"ready",url:"assets/naidou.glb",credit:"Maxwell Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方。",home:{target:[0,2.6,0],distance:10.6,azimuth:0,polar:1.464}},"dounai":{status:"ready",url:"assets/dounai.glb",credit:"Maxwell Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方。",home:{target:[0,2.6,0],distance:10.6,azimuth:0,polar:1.464}}})
 Object.assign(MODELS_3D,{"little-naiwa":{status:"ready",url:"assets/little-naiwa.glb",credit:"Maxwell Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方。",home:{target:[0,2.6,0],distance:10.6,azimuth:0,polar:1.464}},"naidan":{status:"ready",url:"assets/naidan.glb",credit:"Maxwell Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方。",home:{target:[0,2.6,0],distance:10.6,azimuth:0,polar:1.464}},"naishu":{status:"ready",url:"assets/naishu.glb",credit:"Maxwell Blender 手工建模，网页版减面加载。粉丝非商业二创，非官方。",home:{target:[0,2.6,0],distance:10.6,azimuth:0,polar:1.464}}});
 var LAYERS = ["全部","源头","顶流","中坚","冷门"];
@@ -501,7 +502,7 @@ function createViewer(stage,name,model,cb){
       gl.bindVertexArray(p.vao);gl.drawElements(gl.TRIANGLES,p.indexCount,p.indexType,0);gl.bindVertexArray(null);
     });}
   raf=requestAnimationFrame(tick);
-  window.loadModelChunks=function(url){ var map={"assets/235.glb":[8,9,10,11],"assets/naiwa.glb":[12,13,14,15],"assets/little-naiwa.glb":[16, 17, 18],"assets/naidan.glb":[19],"assets/naishu.glb":[20, 21, 22],"assets/naigou.glb":[23, 24, 25, 26, 27],"assets/naidou.glb":[28],"assets/dounai.glb":[29, 30, 31, 32, 33, 34]};
+  window.loadModelChunks=function(url){ var map={"assets/235.glb":[8,9,10,11],"assets/naiwa.glb":[12,13,14,15],"assets/little-naiwa.glb":[16, 17, 18],"assets/naidan.glb":[19],"assets/naishu.glb":[20, 21, 22],"assets/naigou.glb":[23, 24, 25, 26, 27],"assets/naidou.glb":[28],"assets/dounai.glb":[29, 30, 31, 32, 33, 34],"assets/naitu.glb":[35, 36, 37, 38],"assets/naiji.glb":[39, 40, 41]};
   if(window.ASSETS&&window.ASSETS[url]&&window.ASSETS[url].length>1000000)return Promise.resolve();
   var list=map[url]||[]; return list.reduce(function(p,n){return p.then(function(){return new Promise(function(res){
     var sc=document.createElement('script');sc.src='data/chunk'+n+'.js';sc.onload=res;sc.onerror=res;document.head.appendChild(sc);});});},Promise.resolve()); };
