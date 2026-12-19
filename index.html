@@ -519,7 +519,7 @@ function createViewer(stage,name,model,cb){
     })
     .then(function(modelPrims){
       if(disposed||!modelPrims)return;
-      prims=groundPrims(gl).concat(modelPrims);cb.onReady();
+      prims=modelPrims;cb.onReady();
     })
     .catch(function(){if(!disposed)cb.onFail(name+"建模文件加载失败，请检查网络后重试。");});
   return{
