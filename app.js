@@ -25,7 +25,7 @@ const favorites = new Set(storage.read('stars', []));
 const filters = {query:'', kind:'all', layer:'', sort:'default'};
 let people, images, models, viewer, timer, activePhotos, photoIndex, featured='naishu', gallerySlug='', galleryQuery='', galleryGif=false;
 let returnY=0, previous='', returnHash='home';
-const ids='nailong naiwa naidan naishu little-naiwa naidou dounai naigou naiji naitu'.split(' ');
+const ids='nailong naiwa naidan naishu little-naiwa naidou dounai naigou naimao naiji naitu'.split(' ');
 const spellings = {'little-naiwa':'xiaonaiwa','sigma-naiwa':'xigemanaiwa'};
 const bySlug = slug => people.find(c=>c.slug===slug);
 const cover = c => c.model ? `posters/${c.slug}.webp` : c.photos[0].thumb;

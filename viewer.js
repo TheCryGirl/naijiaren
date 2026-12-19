@@ -149,7 +149,8 @@ export function mountViewer(stage, url, name, onChange, compact=false) {
     const vertical=Math.abs(Math.cos(pitch)), overhead=1-vertical;
     const width=Math.max(size[0],size[2]);
     const span=Math.max(vertical*size[1]+overhead*width,width/aspect);
-    const distance=span*2.61/zoom;
+    // The prone cat's front paws extend toward the camera beyond the body centre.
+    const distance=span*(url.endsWith('/naimao.glb')?2.96:2.61)/zoom;
     const eye=[center[0]+distance*vertical*Math.sin(az),center[1]+distance*Math.sin(pitch),center[2]+distance*vertical*Math.cos(az)];
     const vp=mMul(mPersp(.48,aspect,.015,100),mLook(eye,center));
     stage.style.setProperty('--floor',`${50+39.14*zoom*vertical*size[1]/span}%`);
