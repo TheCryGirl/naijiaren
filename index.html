@@ -7,6 +7,8 @@
   <meta name="description" content="从奶龙、奶蛙到奶兔，认一认评论区里的奶家人。拖动模型看背面，翻翻图片素材，也能找到每张图的出处。">
   <meta name="theme-color" content="#fffaf0">
   <link rel="icon" href="./mark.svg">
+  <link rel="preload" href="./catalog.json" as="fetch" crossorigin>
+  <link rel="modulepreload" href="./viewer.js">
   <!-- Keep in sync with the default featured model in app.js and catalog.json. -->
   <script>if(!location.hash || location.hash==='#home'){const link=document.createElement('link');link.rel='preload';link.as='fetch';link.href='./assets/naishu.glb';link.crossOrigin='anonymous';link.fetchPriority='high';document.head.appendChild(link);}</script>
   <link rel="stylesheet" href="./style.css">

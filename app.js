@@ -25,7 +25,8 @@ const favorites = new Set(storage.read('stars', []));
 const filters = {query:'', kind:'all', layer:'', sort:'default'};
 let people, images, models, viewer, timer, activePhotos, photoIndex, featured='naishu', gallerySlug='', galleryQuery='', galleryGif=false;
 let returnY=0, previous='', returnHash='home';
-const ids='nailong naiwa naidan naishu little-naiwa naidou dounai naigou naimao naiji naitu'.split(' ');
+const additions = ['naiyu','naifen','naizhu','naishi','naicha','sigma-naiwa'];
+const modelIds = new Set(['nailong','naiwa','naidan','naishu','little-naiwa','naidou','dounai','naigou','naimao','naiji','naitu',...additions]);
 const spellings = {'little-naiwa':'xiaonaiwa','sigma-naiwa':'xigemanaiwa'};
 const bySlug = slug => people.find(c=>c.slug===slug);
 const cover = c => c.model ? `posters/${c.slug}.webp` : c.photos[0].thumb;
@@ -57,7 +58,7 @@ function cards(list){
 function browse(){
   const term=norm(filters.query), needModel=term.includes('3d'), word=term.replaceAll('3d','');
   const list=people.filter(c=>(!needModel||c.model) && (!filters.layer||c.layer===filters.layer) &&
-    (filters.kind==='all'||(filters.kind==='models'?c.model:favorites.has(c.slug))) && c.search.includes(word));
+    (filters.kind!=='stars'||favorites.has(c.slug)) && (filters.kind!=='new'||additions.includes(c.slug)) && c.search.includes(word));
   if(filters.sort==='images')list.sort((a,b)=>b.photos.length-a.photos.length);
   if(filters.sort==='recent')list.sort((a,b)=>b.updated.localeCompare(a.updated));
   if(filters.sort==='rank')list.sort((a,b)=>a.rank-b.rank);
@@ -71,12 +72,12 @@ function home(){
   app.innerHTML=`<section class="hero"><div class="intro">
     <span class="eyebrow">非官方粉丝站</span><h1>奶家人<span>图鉴</span></h1>
     <p>评论区里见过的那些小黄东西，<br>你能叫出几个名字？</p>
-    <div class="actions"><a href="#studio" class="primary">${icon('cube')} 逛 3D 展厅</a><button data-random>${icon('shuffle')} 随机看看</button></div>
-    <small>收录 ${people.length} 位角色　·　${models.length} 个模型　·　${images.length} 张图片</small></div>
+    <div class="actions"><a href="#studio/${featured}" class="primary">${icon('cube')} 逛 3D 展厅</a><button data-random>${icon('shuffle')} 随机看看</button></div>
+    <small>${models.length}/${people.length} 位角色支持 3D　·　${images.length} 张图片</small></div>
     <div id="feature"></div></section>
     <section id="catalog"><div class="between title"><h2>角色图鉴</h2>${search(filters.query,'搜名字、拼音或特征')}</div>
     <div class="between toolbar"><div class="choices">
-    <button data-filter="all">全部</button><button data-filter="models">${icon('cube')} 有 3D</button><button data-filter="stars">${icon('heart')} 收藏</button></div>
+    <button data-filter="all">全部</button><button data-filter="new">${icon('cube')} 新模型 · ${additions.length}</button><button data-filter="stars">${icon('heart')} 收藏</button></div>
     <div class="choices"><small id="result" role="status"></small><select id="layer" aria-label="按热度分组"><option value="">全部分组</option>${[...new Set(people.map(c=>c.layer))].map(x=>`<option>${x}</option>`).join('')}</select>
     <select id="sort" aria-label="排序"><option value="default">默认排序</option><option value="recent">最近收录</option><option value="images">图片最多</option><option value="rank">按热度</option></select></div></div>
     <div class="grid" id="grid"></div></section>`;
@@ -88,6 +89,7 @@ function home(){
 }
 function feature(){
   const c=bySlug(featured);
+  $('.intro .primary').hash='studio/'+c.slug;
   $('#feature').innerHTML=`<div class="sparkles" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></div>${stage(c,true)}
     <div class="stepper">${arrow(-1)}<a href="#${c.slug}">${c.name} ↗</a>${arrow(1)}</div>`;
   start(c,true);
@@ -110,10 +112,15 @@ function start(c,compact=false){
   viewer?.destroy();viewer=null;
   if(!c.model)return;
   const box=$('.viewer'), status=$('.loading',box), tools=$('.tools',box);
+  delete box.dataset.state;
   if(tools)tools.hidden=true;
   const update=({state,auto})=>{
     if(state){
       box.dataset.state=state;
+      if(state==='failed'){
+        box.classList.remove('expanded');
+        if(document.fullscreenElement===box)document.exitFullscreen().catch(()=>{});
+      }
       if($('.study'))$('.study').hidden=state!=='ready';
       if(tools)tools.hidden=state!=='ready';
       status.innerHTML=state==='ready'?'拖动旋转':`预览图 · 3D 未载入 <button data-retry>重试</button>`;
@@ -141,8 +148,8 @@ function studio(c){
   app.innerHTML=`<div class="between title"><h1>3D 展厅</h1><small>${pos+1} / ${models.length}</small></div>
     <section class="studio"><div class="showcase">${stage(c)}</div><aside>
     <div class="between">${arrow(-1)}<h2><a href="#${c.slug}">${c.name} ↗</a></h2>${arrow(1)}</div>
-    <div class="rail">${models.map(item=>`<a href="#studio/${item.slug}" aria-current="${item===c}" ${alpha(item)}><img src="${cover(item)}" alt="">${item.name}</a>`).join('')}</div>
-    <p class="hint">拖动转身，双指或滚轮缩放。点相机可存下透明背景的这一面。</p></aside></section>`;
+    <div class="rail">${models.map(item=>`<a href="#studio/${item.slug}" aria-current="${item===c}" ${alpha(item)}><img src="${cover(item)}" alt="" decoding="async">${item.name}</a>`).join('')}</div>
+    <p class="hint">拖动旋转，双指或滚轮缩放。点相机保存透明截图。</p></aside></section>`;
   start(c);
 }
 function photos(list){
@@ -166,7 +173,7 @@ function detail(c){
   const related=people.filter(item=>item!==c).sort((a,b)=>score(b)-score(a)).slice(0,4);
   function score(other){return c.tags.filter(tag=>other.tags.includes(tag)).length+(c.story.includes(other.name)?3:0);}
   app.innerHTML=`<div class="between crumb"><a href="#home" data-return>← 返回图鉴</a><div class="choices">${arrow(-1)}<small>${c.index+1} / ${people.length}</small>${arrow(1)}</div></div>
-    <article class="detail"><div class="identity"><div class="choices"><h1>${c.name}</h1>${heart(c)}</div><small>${esc(c.origin)} · ${c.photos.length} 张图片</small></div>
+    <article class="detail"><div class="identity"><div class="choices"><h1>${c.name}</h1>${heart(c)}</div><small>${esc(c.origin)} · ${c.photos.length} 张图片${c.model?`　<a href="#studio/${c.slug}">在展厅查看 ↗</a>`:''}</small></div>
       ${stage(c)}<div class="bio"><p>${esc(c.bio)}</p>${c.story?`<p>${esc(c.story)}</p>`:''}
       <div class="actions"><button class="primary" data-scroll>看图片素材 ↓</button><button data-share>${icon('share')} 分享</button></div>
       <details><summary>出处与补充</summary>${c.aliases?`<p>也叫：${esc(c.aliases)}</p>`:''}${c.notes?`<p>${esc(c.notes)}</p>`:''}<p>点开下方图片可查看各自的出处。${c.model?'<a href="#about">模型制作说明 ↗</a>':''}</p></details></div>
@@ -182,10 +189,10 @@ function study(c,button){
   const names={front:'正面',left:'左侧',right:'右侧',back:'背面',top:'顶面',bottom:'底面'};
   const keys=mode==='six'?Object.keys(names):['front'];
   const shots=viewer.angles(keys), photo=c.photos[0];
-  const figure=(url,label,caption)=>`<figure><img src="${url}" alt="${esc(label)}"><figcaption>${caption}</figcaption></figure>`;
+  const figure=(content,caption)=>`<figure>${content}<figcaption>${caption}</figcaption></figure>`;
   panel.className=mode;
-  panel.innerHTML=(mode==='compare'?figure(photo.full,photo.title,`<a target="_blank" rel="noopener noreferrer" href="${esc(photo.source)}">图鉴原图 ↗</a>`):'')+
-    shots.map((src,i)=>figure(src,c.name+names[keys[i]],'模型 · '+names[keys[i]])).join('');
+  panel.innerHTML=(mode==='compare'?figure(media(photo),`<a target="_blank" rel="noopener noreferrer" href="${esc(photo.source)}">图鉴原图 ↗</a>`):'')+
+    shots.map((src,i)=>figure(`<img src="${src}" alt="${esc(c.name+names[keys[i]])}">`,'模型 · '+names[keys[i]])).join('');
   panel.scrollIntoView({block:'nearest'});
 }
 function about(){
@@ -200,7 +207,9 @@ function lightbox(index){
   const im=activePhotos[photoIndex];
   $('#picture').innerHTML=media(im);
   const date=im.collected||im.series?.match(/\d{4}-\d{2}-\d{2}/)?.[0];
-  $('#caption').innerHTML=`<strong>${esc(im.title)}</strong>${im.caption?`<p>${esc(im.caption)}</p>`:''}<small>${photoIndex+1} / ${activePhotos.length}　${date?'收录于 '+esc(date)+'　':''}</small>${im.source?`<a href="${esc(im.source)}" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>`:''}`;
+  const character=$('#album')?bySlug(im.slug):null;
+  $('#caption').innerHTML=`<strong>${esc(im.title)}</strong>${im.caption?`<p>${esc(im.caption)}</p>`:''}<small>${photoIndex+1} / ${activePhotos.length}　${date?'收录于 '+esc(date)+'　':''}</small>${im.source?`<a href="${esc(im.source)}" target="_blank" rel="noopener noreferrer">查看来源 ↗</a>`:''}
+    ${character?`<a class="character-link" href="#${character.slug}">${icon('cube')}认识${character.name} →</a>`:''}`;
   for(const b of dialog.querySelectorAll('[data-step]'))b.disabled=activePhotos.length<2;
   if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
 }
@@ -229,7 +238,6 @@ app.addEventListener('click',async e=>{
     else if(bySlug(page))location.hash=shifted(people,bySlug(page),n).slug;
     else {featured=shifted(models,bySlug(featured),n).slug;feature();}
   }else if('scroll' in data)$('#albumTitle').scrollIntoView();
-  else if('return' in data){e.preventDefault();location.hash=returnHash;}
   else if('share' in data){
     try{await navigator.clipboard.writeText(location.href);notify('已复制角色链接');}
     catch{prompt('复制角色链接',location.href);}
@@ -239,11 +247,16 @@ function route(){
   if(dialog.open)dialog.close();viewer?.destroy();viewer=null;
   const hash=location.hash.slice(1)||'home', [page,slug]=hash.split('/');
   const c=bySlug(page),inDetail=!!bySlug(previous);
-  if(c&&!inDetail){returnHash=previous.startsWith('studio')?previous:'home';returnY=scrollY;}
+  if(c&&!inDetail){returnHash=previous.startsWith('studio')||previous==='gallery'?previous:'home';returnY=scrollY;}
   if(c)detail(c);
   else if(page==='studio')studio(models.find(m=>m.slug===slug)||models[0]);
   else if(page==='gallery')gallery();else if(page==='about')about();else home();
-  if(c&&returnHash.startsWith('studio'))$('[data-return]').textContent='← 返回展厅';
+  if(c){
+    const back=$('[data-return]');
+    back.hash=returnHash;
+    if(returnHash.startsWith('studio'))back.textContent='← 返回展厅';
+    if(returnHash==='gallery')back.textContent='← 返回图库';
+  }
   document.title=(c?.name||({studio:'3D 展厅',gallery:'图片素材',about:'关于本站'}[page]||'角色收藏'))+' · 奶家人图鉴';
   for(const link of document.querySelectorAll('nav a'))link.setAttribute('aria-current',link.hash.slice(1)===(c?'home':page)?'page':'false');
   window.scrollTo(0,inDetail&&hash===returnHash?returnY:0);previous=hash;
@@ -254,7 +267,7 @@ async function init(){
   people=data.characters.map((c,index)=>{
     const photos=images.filter(im=>im.slug===c.slug);
     const updated=photos.map(im=>im.collected||im.series?.match(/\d{4}-\d{2}-\d{2}/)?.[0]||'').sort().at(-1);
-    const model=ids.includes(c.slug)?`assets/${c.slug==='nailong'?'235':c.slug}.glb`:null;
+    const model=modelIds.has(c.slug)?`assets/${c.slug==='nailong'?'235':c.slug}.glb`:null;
     const extra={naishu:'大耳朵',naitu:'大耳朵',dounai:'头发',naigou:'大耳朵'};
     const terms=[c.name,c.slug,spellings[c.slug],c.aliases,c.bio,extra[c.slug],...c.tags];
     return {...c,index,photos,model,updated,rank:['源头','顶流','中坚','冷门'].indexOf(c.layer),search:norm(terms.join(' '))};

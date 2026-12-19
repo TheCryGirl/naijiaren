@@ -38,6 +38,36 @@ var FRAG="#version 300 es\nprecision highp float;in vec3 vNormal;in vec4 vColor;
 "color=mix(color*12.92,1.055*pow(max(color,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,color));outColor=vec4(color,albedo.a);}";
 function compile(gl,type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s)||"shader");return s;}
+
+// A stack of bounding circles keeps the camera steady as the model turns.
+// Bound both ends of each height interval, including overhanging tails and paws.
+const fov=.48, focal=1/Math.tan(fov/2);
+function orbitProfile(parts,center,height){
+  const steps=48, radii=new Float32Array(steps+1);
+  for(const {positions,model:m} of parts){
+    for(let i=0;i<positions.length;i+=3){
+      const x=positions[i], y=positions[i+1], z=positions[i+2];
+      const dx=m[0]*x+m[4]*y+m[8]*z+m[12]-center[0];
+      const dy=m[1]*x+m[5]*y+m[9]*z+m[13]-center[1];
+      const dz=m[2]*x+m[6]*y+m[10]*z+m[14]-center[2];
+      const j=Math.min(steps-1,Math.max(0,Math.floor((dy/height+.5)*steps)));
+      const r=Math.sqrt(dx*dx+dz*dz);
+      radii[j]=Math.max(radii[j],r);
+      radii[j+1]=Math.max(radii[j+1],r);
+    }
+  }
+  return Array.from(radii,(r,i)=>({r,y:(i/steps-.5)*height}));
+}
+function fitDistance(profile,aspect,pitch){
+  const c=Math.cos(pitch), s=Math.sin(pitch), f=focal/.94;
+  // Project each circle against the left/right, top and bottom frustum planes.
+  const side=Math.hypot(f/aspect,c), top=Math.abs(c-f*s), bottom=Math.abs(c+f*s);
+  let d=0;
+  for(const {r,y} of profile){
+    d=Math.max(d,s*y+side*r,(s+f*c)*y+top*r,(s-f*c)*y+bottom*r);
+  }
+  return d;
+}
 function buildPrims(gl,buffer){
   var view=new DataView(buffer);
   if(view.getUint32(0,true)!==0x46546c67)throw new Error("不是 GLB 文件");
@@ -45,16 +75,16 @@ function buildPrims(gl,buffer){
   while(offset+8<=buffer.byteLength){
     var len=view.getUint32(offset,true),type=view.getUint32(offset+4,true),start=offset+8;
     if(type===0x4e4f534a)gltf=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,start,len)));
-    else if(type===0x004e4942)bin=buffer.slice(start,start+len);
+    else if(type===0x004e4942)bin=new Uint8Array(buffer,start,len);
     offset=start+len;
   }
   if(!gltf||!bin)throw new Error("GLB 内容不完整");
-  var binBytes=new Uint8Array(bin);
+  const binBytes=bin;
   function accBytes(index){
     var acc=gltf.accessors[index],bv=gltf.bufferViews[acc.bufferView];
     var comp=COMP[acc.componentType],count=TCOUNT[acc.type]||1,elem=comp.size*count;
     var stride=bv.byteStride||elem,s=(bv.byteOffset||0)+(acc.byteOffset||0),bytes;
-    if(stride===elem)bytes=binBytes.slice(s,s+elem*acc.count);
+    if(stride===elem)bytes=binBytes.subarray(s,s+elem*acc.count);
     else{bytes=new Uint8Array(elem*acc.count);
       for(var i=0;i<acc.count;i++)bytes.set(binBytes.subarray(s+i*stride,s+i*stride+elem),i*elem);}
     return{acc:acc,comp:comp,count:count,bytes:bytes};
@@ -64,8 +94,8 @@ function buildPrims(gl,buffer){
     var image=tex.source!==undefined?(gltf.images||[])[tex.source]:undefined;
     if(!image||image.bufferView===undefined)return;
     var bv=gltf.bufferViews[image.bufferView];if(!bv)return;
-    var bytes=binBytes.slice(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength);
-    texJobs.push(createImageBitmap(new Blob([bytes.buffer],{type:image.mimeType||"image/png"})).then(function(bmp){
+    var bytes=binBytes.subarray(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength);
+    texJobs.push(createImageBitmap(new Blob([bytes],{type:image.mimeType||"image/png"})).then(function(bmp){
       var t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.SRGB8_ALPHA8,gl.RGBA,gl.UNSIGNED_BYTE,bmp);
       gl.generateMipmap(gl.TEXTURE_2D);
@@ -77,7 +107,7 @@ function buildPrims(gl,buffer){
     }));
   });
   return Promise.all(texJobs).then(function(){
-    var prims=[];
+    const prims=[], parts=[];
     const min=[Infinity,Infinity,Infinity], max=min.map(v=>-v);
     function visit(nodeIndex,parent){
       var node=(gltf.nodes||[])[nodeIndex];if(!node)return;
@@ -98,6 +128,10 @@ function buildPrims(gl,buffer){
           function bindAttr(loc,name,normalized){
             var ai=prim.attributes[name];if(ai===undefined)return false;
             var a=accBytes(ai),buf=gl.createBuffer();
+            if(name==='POSITION'){
+              const Type=({5120:Int8Array,5121:Uint8Array,5122:Int16Array,5123:Uint16Array,5126:Float32Array})[a.acc.componentType];
+              parts.push({model,positions:new Type(a.bytes.buffer,a.bytes.byteOffset,a.acc.count*3)});
+            }
             gl.bindBuffer(gl.ARRAY_BUFFER,buf);
             gl.bufferData(gl.ARRAY_BUFFER,a.bytes,gl.STATIC_DRAW);
             gl.enableVertexAttribArray(loc);
@@ -126,7 +160,8 @@ function buildPrims(gl,buffer){
     var scene=(gltf.scenes||[])[gltf.scene||0];
     ((scene&&scene.nodes)||[]).forEach(function(n){visit(n,mIdent());});
     if(!prims.length)throw new Error("模型里没有可渲染的网格");
-    return {prims,center:min.map((v,i)=>(v+max[i])/2),size:max.map((v,i)=>v-min[i])};
+    const center=min.map((v,i)=>(v+max[i])/2),size=max.map((v,i)=>v-min[i]);
+    return {prims,center,size,profile:orbitProfile(parts,center,size[1])};
   });
 }
 
@@ -140,7 +175,13 @@ export function mountViewer(stage, url, name, onChange, compact=false) {
   const gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
   let program, scene, frame=0, last=0, visible=true, auto=false, zoom, az, pitch;
   const pointers=new Map(), uniforms={};
-  const reset=()=>{az=compact?-.32:-.23;pitch=.075;zoom=1;};
+  // Leave the handle, tea surface and both clasped hands visible on first open.
+  const cup=url.endsWith('/naicha.glb');
+  const reset=()=>{
+    az=cup ? .22 : (compact ? -.32 : -.23);
+    pitch=cup ? .32 : .075;
+    zoom=1;
+  };
   reset();
   function draw() {
     if (!scene || signal.aborted) return;
@@ -149,11 +190,10 @@ export function mountViewer(stage, url, name, onChange, compact=false) {
     const vertical=Math.abs(Math.cos(pitch)), overhead=1-vertical;
     const width=Math.max(size[0],size[2]);
     const span=Math.max(vertical*size[1]+overhead*width,width/aspect);
-    // The prone cat's front paws extend toward the camera beyond the body centre.
-    const distance=span*(url.endsWith('/naimao.glb')?2.96:2.61)/zoom;
+    const distance=Math.max(span*2.61,fitDistance(scene.profile,aspect,pitch))/zoom;
     const eye=[center[0]+distance*vertical*Math.sin(az),center[1]+distance*Math.sin(pitch),center[2]+distance*vertical*Math.cos(az)];
-    const vp=mMul(mPersp(.48,aspect,.015,100),mLook(eye,center));
-    stage.style.setProperty('--floor',`${50+39.14*zoom*vertical*size[1]/span}%`);
+    const vp=mMul(mPersp(fov,aspect,.015,100),mLook(eye,center));
+    stage.style.setProperty('--floor',`${50+25*focal*vertical*size[1]/distance}%`);
     stage.style.setProperty('--shade',Math.max(0,1-2.8*Math.abs(pitch)));
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);gl.useProgram(program);
@@ -184,6 +224,11 @@ export function mountViewer(stage, url, name, onChange, compact=false) {
     gl?.viewport(0,0,canvas.width,canvas.height);request();
   }
   function turn(v){auto=v;onChange({auto});request();}
+  function setAngle(key){
+    az=({left:90,right:-90,back:180}[key]||0)*Math.PI/180;
+    pitch=key==='top'?1.5706:key==='bottom'?-1.5706:0;
+    zoom=1;
+  }
   function scale(f){zoom=Math.max(.58,Math.min(2.4,zoom*f));request();}
   function tilt(v){pitch=Math.max(-1.5706,Math.min(1.5706,v));request();}
   const gap=()=>{const [a,b]=pointers.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);};
@@ -228,18 +273,18 @@ export function mountViewer(stage, url, name, onChange, compact=false) {
     rotate(){turn(!auto);},
     angles(keys){
       const saved=[az,pitch,zoom];
+      // Match the square preview tiles, independent of the main canvas aspect and DPR.
+      const edge=keys.length>1?640:900;
       try {
+        canvas.width=canvas.height=edge;
+        gl.viewport(0,0,edge,edge);
         return keys.map(key=>{
-          az=({left:90,right:-90,back:180}[key]||0)*Math.PI/180;
-          pitch=key==='top'?1.5706:key==='bottom'?-1.5706:0;zoom=1;
+          setAngle(key);
           draw();return canvas.toDataURL('image/webp',.93);
         });
-      } finally {[az,pitch,zoom]=saved;draw();}
+      } finally {[az,pitch,zoom]=saved;resize();draw();}
     },
-    view(key){turn(false);reset();if(key!=='reset'){
-      az=({left:90,right:-90,back:180}[key]||0)*Math.PI/180;
-      tilt(key==='top'?1.5706:key==='bottom'?-1.5706:0);
-    }request();},
+    view(key){turn(false);if(key==='reset')reset();else setAngle(key);request();},
     save(){draw();const link=document.createElement('a');link.download=name+'.png';link.href=canvas.toDataURL();link.click();},
     destroy(){abort.abort();cancelAnimationFrame(frame);resizeWatch.disconnect();visibility.disconnect();
       gl?.getExtension('WEBGL_lose_context')?.loseContext();canvas.remove();scene=null;}
