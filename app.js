@@ -24,12 +24,11 @@ const favorites = new Set(storage.read('stars', []));
 const filters = {query:'', kind:'all', layer:'', sort:'default'};
 let people, images, models, viewer, timer, activePhotos, photoIndex, featured='naishu', gallerySlug='', galleryQuery='', galleryGif=false;
 let returnY=0, previous='', returnHash='home';
-const refined = new URLSearchParams(location.search).get('refined') === '1';
 const additions = ['naiyu','naifen','naizhu','naishi','naicha','sigma-naiwa'];
 const modelIds = new Set(['nailong','naiwa','naidan','naishu','little-naiwa','naidou','dounai','naigou','naimao','naiji','naitu',...additions]);
 const spellings = {'little-naiwa':'xiaonaiwa','sigma-naiwa':'xigemanaiwa'};
 const bySlug = slug => people.find(c=>c.slug===slug);
-const cover = c => c.model ? `posters/${c.slug}.webp` : c.photos[0].thumb;
+const cover = c => c.model ? `posters/${c.slug}.webp?v=4` : c.photos[0].thumb;
 // The original export labels five looping H.264 clips as GIFs with a .bin suffix.
 function media(im){
   return im.kind==='gif'
@@ -145,7 +144,7 @@ function start(c,compact=false){
 }
 function studio(c){
   const pos=models.indexOf(c);
-  app.innerHTML=`<div class="between title"><h1>3D 展厅</h1><small>${pos+1} / ${models.length}　${refined?'精修版':'原版'} · <a data-edition href="${refined?'./':'?refined=1'}#studio/${c.slug}"><u>切换到${refined?'原版':'精修版'}</u></a></small></div>
+  app.innerHTML=`<div class="between title"><h1>3D 展厅</h1><small>${pos+1} / ${models.length}</small></div>
     <section class="studio"><div class="showcase">${stage(c)}</div><aside>
     <div class="between">${arrow(-1)}<h2><a href="#${c.slug}">${c.name} ↗</a></h2>${arrow(1)}</div>
     <div class="rail">${models.map(item=>`<a href="#studio/${item.slug}" aria-current="${item===c}" ${alpha(item)}><img src="${cover(item)}" alt="" decoding="async">${item.name}</a>`).join('')}</div>
@@ -196,7 +195,7 @@ function study(c,button){
   panel.scrollIntoView({block:'nearest'});
 }
 function about(){
-  app.innerHTML=`<article class="about"><img src="posters/naishu.webp" alt="挥手的奶鼠"><h1>图鉴说明</h1>
+  app.innerHTML=`<article class="about"><img src="${cover(bySlug('naishu'))}" alt="挥手的奶鼠"><h1>图鉴说明</h1>
     <p>这里盘点了 ${people.length} 位奶家人，按角色整理了常用称呼、外形特征和常见表情。角色分组仅供浏览，不代表官方排名。</p>
     <h2>奶龙和奶蛙怎么分？</h2>
     <p>先看眼睛。<a href="#nailong">奶龙</a>有白色眼白和绿色虹膜，<a href="#naiwa">奶蛙</a>的眼白整片是绿色的。还可以去<a href="#studio">3D 展厅</a>转动模型，看看侧脸、肚子和爪子。</p>
@@ -265,7 +264,7 @@ async function init(){
   people=data.characters.map((c,index)=>{
     const photos=images.filter(im=>im.slug===c.slug);
     const updated=photos.map(im=>im.collected||im.series?.match(/\d{4}-\d{2}-\d{2}/)?.[0]||'').sort().at(-1);
-    const model=modelIds.has(c.slug)?`assets/${refined?'refined/':''}${c.slug==='nailong'?'235':c.slug}.glb`:null;
+    const model=modelIds.has(c.slug)?`assets/refined/${c.slug==='nailong'?'235':c.slug}.glb`:null;
     const extra={naishu:'大耳朵',naitu:'大耳朵',dounai:'头发',naigou:'大耳朵'};
     const terms=[c.name,c.slug,spellings[c.slug],c.aliases,c.bio,extra[c.slug],...c.tags];
     return {...c,index,photos,model,updated,rank:['源头','顶流','中坚','冷门'].indexOf(c.layer),search:norm(terms.join(' '))};
